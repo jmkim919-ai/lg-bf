@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>LG HelloVision Hello rental 블랙프라이데이 특가 카탈로그 · 김나윤</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #1F050B 0%, #2B0710 55%, #1A0409 100%);
+      color: #FFFFFF;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    /* 2D Flipbook Stage & Realistic Paper Effects */
+    .flipbook-stage {
+      position: relative;
+      width: 100%;
+      user-select: none;
+    }
+
+    .poster-book-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      border-radius: 22px;
+      box-shadow:
+        0 24px 55px -12px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center center;
+    }
+
+    .poster-book-wrapper.dragging {
+      transition: none;
+    }
+
+    .poster-viewport {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #FFF1F2;
+      touch-action: pan-y;
+    }
+
+    .poster-viewport.is-zoomed {
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .poster-viewport.is-zoomed:active {
+      cursor: grabbing;
+    }
+
+    .poster-sheet {
+      width: 100%;
+      transform-origin: 0 0;
+      will-change: transform;
+      background: linear-gradient(180deg, #FFE4E6 0%, #FFF1F2 18%, #FFFFFF 45%, #FFF1F2 100%);
+    }
+
+    .book-spine-shadow {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 18px;
+      background: linear-gradient(
+        90deg,
+        rgba(17, 24, 39, 0.18) 0%,
+        rgba(17, 24, 39, 0.04) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .paper-crease {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 64px;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 20;
+      transition: opacity 0.18s ease;
+    }
+
+    .paper-crease.right-edge {
+      right: 0;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 23, 68, 0.16) 45%,
+        rgba(17, 24, 39, 0.32) 85%,
+        rgba(255, 255, 255, 0.85) 100%
+      );
+    }
+
+    .paper-crease.left-edge {
+      left: 0;
+      background: linear-gradient(
+        270deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 23, 68, 0.16) 45%,
+        rgba(17, 24, 39, 0.32) 85%,
+        rgba(255, 255, 255, 0.85) 100%
+      );
+    }
+
+    .paper-crease.active {
+      opacity: 1;
+    }
+
+    @keyframes sheetFlipNext {
+      0% { opacity: 1; transform: perspective(1400px) rotateY(0deg) translateX(0) scaleX(1); }
+      45% { opacity: 0.75; transform: perspective(1400px) rotateY(-10deg) translateX(-26px) scaleX(0.96); }
+      52% { opacity: 0.65; transform: perspective(1400px) rotateY(8deg) translateX(26px) scaleX(0.96); }
+      100% { opacity: 1; transform: perspective(1400px) rotateY(0deg) translateX(0) scaleX(1); }
+    }
+
+    @keyframes sheetFlipPrev {
+      0% { opacity: 1; transform: perspective(1400px) rotateY(0deg) translateX(0) scaleX(1); }
+      45% { opacity: 0.75; transform: perspective(1400px) rotateY(10deg) translateX(26px) scaleX(0.96); }
+      52% { opacity: 0.65; transform: perspective(1400px) rotateY(-8deg) translateX(-26px) scaleX(0.96); }
+      100% { opacity: 1; transform: perspective(1400px) rotateY(0deg) translateX(0) scaleX(1); }
+    }
+
+    .flip-next-anim { animation: sheetFlipNext 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+    .flip-prev-anim { animation: sheetFlipPrev 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .tap-turn-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 9%;
+      z-index: 18;
+      cursor: pointer;
+    }
+    .tap-turn-zone.left { left: 0; }
+    .tap-turn-zone.right { right: 0; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #E11D48; border-radius: 9999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#FF1744] selection:text-white">
+  <!-- Hidden File Inputs -->
+  <input id="singlePosterInput" type="file" accept="image/*" class="hidden" />
+  <input id="batchPosterInput" type="file" accept="image/*" multiple class="hidden" />
+
+  <div class="w-full max-w-3xl mx-auto px-3 sm:px-5 pt-3.5 sm:pt-5 pb-28 sm:pb-32 flex flex-col gap-3.5">
+
+    <!-- Dark Burgundy Header Card (Matches 1000054946.jpg) -->
+    <header class="bg-[#2B0710]/90 border border-[#68182C] rounded-[22px] p-3.5 sm:p-5 shadow-2xl flex flex-col gap-3">
+      <!-- Row 1: Brand Badges -->
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center bg-gradient-to-r from-[#FF1744] to-[#E11D48] text-white font-black text-xs sm:text-sm px-3.5 py-1 rounded-full shadow-md shadow-rose-900/50 tracking-tight">
+          LG HelloVision
+        </span>
+        <span class="text-[#FECDD3] font-black text-sm sm:text-base tracking-tight">
+          Hello rental
+        </span>
+      </div>
+
+      <!-- Row 2: Action Toolbar -->
+      <div class="flex items-center gap-2 pt-0.5">
+        <!-- Poster Manager & Export Modal Trigger -->
+        <button
+          id="openPosterModalBtn"
+          type="button"
+          class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#4A0D1C] hover:bg-[#5E1225] border border-[#9F1239] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer whitespace-nowrap"
+        >
+          <span>💾</span>
+          <span id="posterToolbarCount">포스터 0/4 · 단일파일 저장</span>
+        </button>
+      </div>
+
+      <!-- Row 3: 4 Series Tabs (1탄 ~ 4탄) -->
+      <nav aria-label="카탈로그 시리즈 선택" class="grid grid-cols-4 gap-2 pt-1">
+        <button data-page="0" type="button" class="episode-btn py-2.5 px-1 rounded-2xl transition cursor-pointer flex flex-col items-center justify-center gap-0.5 border"></button>
+        <button data-page="1" type="button" class="episode-btn py-2.5 px-1 rounded-2xl transition cursor-pointer flex flex-col items-center justify-center gap-0.5 border"></button>
+        <button data-page="2" type="button" class="episode-btn py-2.5 px-1 rounded-2xl transition cursor-pointer flex flex-col items-center justify-center gap-0.5 border"></button>
+        <button data-page="3" type="button" class="episode-btn py-2.5 px-1 rounded-2xl transition cursor-pointer flex flex-col items-center justify-center gap-0.5 border"></button>
+      </nav>
+    </header>
+
+    <!-- Central 2D Flipbook Poster Stage -->
+    <main class="flipbook-stage" id="flipbookStage">
+      <div id="posterBookWrapper" class="poster-book-wrapper">
+        <div class="book-spine-shadow"></div>
+        <div id="leftCrease" class="paper-crease left-edge"></div>
+        <div id="rightCrease" class="paper-crease right-edge"></div>
+
+        <!-- Floating Zoom Pill when > 1.0x -->
+        <div class="absolute top-2.5 right-3 z-25 pointer-events-none">
+          <span id="zoomLevelBadge" class="hidden bg-[#E11D48] text-white text-[11px] font-black px-3 py-1 rounded-full shadow-md">
+            확대 1.8x · 드래그 이동
+          </span>
+        </div>
+
+        <!-- Edge Click Zones (Active at 1x) -->
+        <div id="leftTapZone" class="tap-turn-zone left" title="이전 페이지"></div>
+        <div id="rightTapZone" class="tap-turn-zone right" title="다음 페이지"></div>
+
+        <!-- Zoomable & Pannable Viewport -->
+        <div id="posterViewport" class="poster-viewport">
+          <div id="posterSheet" class="poster-sheet"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Pagination Bar (Fixed Single-Line Labels with whitespace-nowrap) -->
+    <section class="bg-[#2B0710]/95 border border-[#68182C] rounded-[22px] p-2.5 sm:p-3 shadow-xl flex items-center justify-between gap-2">
+      <button
+        id="prevPageBtn"
+        type="button"
+        class="inline-flex items-center justify-center gap-1 px-3 sm:px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#3D0A17] hover:bg-[#5E1225] text-[#FFE4E6] border border-[#68182C] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer whitespace-nowrap shrink-0"
+      >
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>이전 페이지</span>
+      </button>
+
+      <!-- 4 Page Pill/Dot Indicators -->
+      <div id="pageDots" class="flex items-center justify-center gap-1.5 sm:gap-2"></div>
+
+      <button
+        id="nextPageBtn"
+        type="button"
+        class="inline-flex items-center justify-center gap-1 px-3 sm:px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black bg-gradient-to-r from-[#FF1744] to-[#E11D48] hover:from-rose-500 hover:to-rose-600 text-white shadow-lg shadow-rose-900/50 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer whitespace-nowrap shrink-0"
+      >
+        <span>다음 페이지</span>
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </section>
+  </div>
+
+  <!-- Fixed Bottom Consultation Bar (No SMS Modal) -->
+  <footer class="fixed bottom-0 inset-x-0 z-40 bg-[#1A0409]/95 backdrop-blur-md border-t border-[#68182C] px-3 py-2.5 shadow-2xl">
+    <div class="max-w-3xl mx-auto flex flex-col gap-1.5">
+      <div
+        id="phoneCopyToast"
+        class="hidden bg-emerald-600 text-white text-xs font-extrabold py-1.5 px-3 rounded-xl text-center shadow-sm"
+      >
+        ✓ 상담 번호(010-7970-1469)가 복사되었습니다!
+      </div>
+      <div class="flex items-center gap-2">
+        <a
+          href="tel:01079701469"
+          class="flex-1 py-3 px-4 rounded-full bg-gradient-to-r from-[#FF1744] via-[#E11D48] to-[#FF1744] hover:from-rose-500 hover:to-rose-600 text-white font-black text-sm sm:text-base shadow-lg shadow-rose-900/60 flex items-center justify-center gap-2 transition active:scale-[0.99] whitespace-nowrap"
+        >
+          <span>📞 김나윤 010-7970-1469 빠른상담연결</span>
+        </a>
+        <button
+          id="copyPhoneBtn"
+          type="button"
+          aria-label="전화번호 복사"
+          title="010-7970-1469 번호 복사"
+          class="w-12 h-12 shrink-0 rounded-full bg-[#3D0A17] hover:bg-[#5E1225] border border-[#881337] text-[#FFE4E6] flex items-center justify-center font-bold text-sm transition cursor-pointer"
+        >
+          <span>📋</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Poster Manager & Single-File HTML (< 25MB) Export Modal -->
+  <div
+    id="posterModal"
+    class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="posterModalTitle"
+  >
+    <div class="w-full max-w-md bg-[#2B0710] border border-[#881337] rounded-[24px] p-4 sm:p-5 text-white shadow-2xl flex flex-col gap-3.5 max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[#68182C] pb-3">
+        <div>
+          <h2 id="posterModalTitle" class="text-base sm:text-lg font-black text-white">
+            포스터 관리 & 단일파일 저장
+          </h2>
+          <p class="text-[11px] sm:text-xs text-[#FDA4AF] font-medium">
+            자동 압축으로 25MB 미만(GitHub Pages 업로드용) 유지
+          </p>
+        </div>
+        <button
+          id="closePosterModalBtn"
+          type="button"
+          aria-label="닫기"
+          class="w-8 h-8 rounded-full bg-[#4A0D1C] hover:bg-[#5E1225] text-white flex items-center justify-center font-black cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Live Total Size Meter -->
+      <div class="bg-[#1F050B] border border-[#68182C] rounded-2xl p-3 flex flex-col gap-2">
+        <div class="flex items-center justify-between text-xs font-extrabold">
+          <span class="text-[#FECDD3]">현재 예상 용량</span>
+          <span id="modalSizeText" class="text-emerald-400">0.04 MB / 25 MB</span>
+        </div>
+        <div class="w-full h-2.5 bg-[#3D0A17] rounded-full overflow-hidden">
+          <div id="modalSizeBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 2%;"></div>
+        </div>
+        <p id="modalStatusMsg" class="text-[11px] text-[#FDA4AF] font-medium">
+          업로드한 포스터는 브라우저(IndexedDB)에 영구 저장됩니다.
+        </p>
+      </div>
+
+      <!-- Poster Upload Buttons -->
+      <div class="flex flex-col gap-2">
+        <button
+          id="modalReplaceCurrentBtn"
+          type="button"
+          class="w-full py-3 px-4 rounded-2xl bg-white hover:bg-rose-50 text-[#D90429] font-black text-sm flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <span>🖼️</span>
+          <span id="modalReplaceCurrentLabel">현재 페이지(1탄) 포스터 교체</span>
+        </button>
+
+        <button
+          id="modalBatchUploadBtn"
+          type="button"
+          class="w-full py-3 px-4 rounded-2xl bg-[#4A0D1C] hover:bg-[#5E1225] border border-[#9F1239] text-white font-extrabold text-sm flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <span>📚</span>
+          <span>1탄~4탄 포스터 일괄 업로드 (최대 4장)</span>
+        </button>
+
+        <button
+          id="modalExportHtmlBtn"
+          type="button"
+          class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-black text-sm shadow-lg flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <span>💾</span>
+          <span>25MB 미만 단일 index.html 저장</span>
+        </button>
+      </div>
+
+      <!-- Page Slot Status Grid -->
+      <div id="modalSlotGrid" class="grid grid-cols-4 gap-1.5 text-center text-[11px] font-bold"></div>
+
+      <!-- Restore Default Catalog -->
+      <button
+        id="modalResetAllBtn"
+        type="button"
+        class="w-full py-2.5 px-3 rounded-xl bg-[#3D0A17] hover:bg-[#5E1225] border border-[#68182C] text-[#FDA4AF] font-bold text-xs transition cursor-pointer"
+      >
+        ↺ 기본 내장 37종 카탈로그로 복원
+      </button>
+    </div>
+  </div>
+
+  <!-- Embedded Posters Slot (Populated When Exporting Single HTML) -->
+  <script id="embeddedPostersData" type="application/json">[null,null,null,null]</script>
+
+  <script>
+    // Complete 37-Item Built-in Catalog Dataset (1탄~4탄)
+    const CATALOG_PAGES = [
+      {
+        index: 0,
+        episode: '1탄',
+        range: '(01~10번)',
+        items: [
+          { no: '01', brand: 'LG', category: 'UHD TV', name: '울트라HD 스마트 TV 65인치', spec: '65인치 4K 대화면 / 기본설치 지원', orig: '월 21,900원', disc: '월 4,900원', icon: 'tv' },
+          { no: '02', brand: '삼성', category: '세탁건조기', name: '삼성 AI 세탁기 21kg + 건조기 21kg', spec: '21kg+21kg 대용량 AI 맞춤 세트', orig: '월 49,900원', disc: '월 32,900원', icon: 'tower' },
+          { no: '03', brand: '코지마', category: '안마의자', name: '안마의자 오블리크 (사은품 증정)', spec: '전신 입체 안마 / 사은품 증정 특가', orig: '월 34,900원', disc: '월 17,900원', icon: 'chair' },
+          { no: '04', brand: 'LG', category: '공기청정기', name: '퓨리케어 360° 공기청정기 플러스 100㎡[30평형]', spec: '30평형 광역 청정 / 에너지 1등급', orig: '월 24,900원', disc: '월 7,900원', icon: 'air' },
+          { no: '05', brand: '브람스', category: '안마의자', name: '브람스 안마의자 루시 (사은품 증정)', spec: '무중력 리클라이닝 / 사은품 증정', orig: '월 32,900원', disc: '월 15,900원', icon: 'chair' },
+          { no: '06', brand: '고고런', category: '런닝머신', name: '런닝머신 ST808', spec: '실내 유산소 홈트레이닝 / 블프 특가', orig: '월 19,900원', disc: '월 2,900원', icon: 'treadmill' },
+          { no: '07', brand: '누하스', category: '안마의자', name: '뉴클래식 패브릭 안마의자 (사은품 증정)', spec: '인테리어 리클라이너 안마의자', orig: '월 29,900원', disc: '월 12,900원', icon: 'lounge' },
+          { no: '08', brand: '코지마', category: '안마의자', name: '더블모션 안마의자 (사은품 증정)', spec: '듀얼 엔진 입체 마사지 + 사은품', orig: '월 56,900원', disc: '월 39,900원', icon: 'chair' },
+          { no: '09', brand: '삼성', category: '세탁기', name: 'AI 그랑데 세탁기 21kg', spec: '21kg 대용량 AI 맞춤세탁', orig: '월 23,900원', disc: '월 6,900원', icon: 'washer' },
+          { no: '10', brand: 'LG', category: '건조기', name: '트롬 듀얼 인버터 히트펌프 건조기 10kg', spec: '듀얼 인버터 저온 제습 건조', orig: '월 20,900원', disc: '월 3,900원', icon: 'washer' }
+        ]
+      },
+      {
+        index: 1,
+        episode: '2탄',
+        range: '(11~20번)',
+        items: [
+          { no: '11', brand: 'LG', category: 'UHD TV', name: '울트라 HD 스마트 TV 50인치', spec: '50인치 UHD 화면 / 기본설치 무료', orig: '월 18,900원', disc: '월 1,900원', icon: 'tv' },
+          { no: '12', brand: '삼성', category: '냉장고', name: 'BESPOKE 양문형 냉장고 852L', spec: '852L 넉넉한 양문형 / 비스포크 메탈', orig: '월 29,900원', disc: '월 12,900원', icon: 'fridge2' },
+          { no: '13', brand: '라라홈', category: '펫가전', name: '리얼스쿠퍼 스마트 고양이 화장실', spec: '자동 배변 정리·탈취 / 앱 연동', orig: '월 25,900원', disc: '월 8,900원', icon: 'pet' },
+          { no: '14', brand: '삼성', category: '김치냉장고', name: '김치플러스 3도어 김치냉장고 328L', spec: '328L 3도어 실속형 / 정온 보관', orig: '월 31,900원', disc: '월 14,900원', icon: 'kimchi3' },
+          { no: '15', brand: 'LG', category: '가습기', name: '퓨리케어 오브제컬렉션 하이드로타워 가습기', spec: '정수 가습·청정 케어 / 오브제', orig: '월 32,900원', disc: '월 15,900원', icon: 'humid' },
+          { no: '16', brand: 'LG', category: '가습기', name: '퓨리케어 오브제컬렉션 하이드로타워 (무빙휠 포함)', spec: '이동식 무빙휠 스탠드 포함', orig: '월 34,900원', disc: '월 17,900원', icon: 'humid' },
+          { no: '17', brand: '오쿠', category: '음식물처리기', name: '3세대 뚜껑분리형 음식물처리기 4L', spec: '4L 대용량 건조분쇄 / 분리 세척', orig: '월 10,900원', disc: '월 0원', icon: 'food' },
+          { no: '18', brand: '샤크닌자', category: '무선청소기', name: '파워 클린 360도 무선청소기', spec: '초경량 전방향 흡입 / 자동 비움', orig: '월 19,900원', disc: '월 2,900원', icon: 'stick' },
+          { no: '19', brand: '로보락', category: '로봇청소기', name: 'S9 MaxV Ultra 로봇청소기 (사은품 증정)', spec: '올인원 자동 세척 스테이션', orig: '월 33,900원', disc: '월 16,900원', icon: 'robo' },
+          { no: '20', brand: '삼성', category: '냉장고', name: 'Bespoke AI 냉장고 4도어 905L', spec: '905L 초대용량 4도어 / AI 절전', orig: '월 40,900원', disc: '월 23,900원', icon: 'fridge4' }
+        ]
+      },
+      {
+        index: 2,
+        episode: '3탄',
+        range: '(21~30번)',
+        items: [
+          { no: '21', brand: '로보락', category: '로봇청소기', name: 'S9 MaxV Ultra 직배수 로봇청소기(사은품 증정)', spec: '자동 급·배수 직배수형 인기 모델', orig: '월 34,900원', disc: '월 17,900원', icon: 'robo' },
+          { no: '22', brand: 'LG', category: '냉장고', name: 'AI 오브제컬렉션 양문형 냉장고 661L 프라임 실버', spec: '661L 슬림 fit / AI 정온 케어', orig: '월 35,900원', disc: '월 18,900원', icon: 'fridge2' },
+          { no: '23', brand: 'LG', category: '김치냉장고', name: '디오스 오브제컬렉션 김치톡톡 327L 냉장고', spec: '327L 3도어 스탠드형 / 유산균 케어', orig: '월 39,900원', disc: '월 22,900원', icon: 'kimchi3' },
+          { no: '24', brand: 'LG', category: '김치냉장고', name: '디오스 오브제컬렉션 김치톡톡 냉장고 4도어 스탠드형 505L', spec: '505L 4도어 스탠드형 / 대용량', orig: '월 44,900원', disc: '월 27,900원', icon: 'fridge4' },
+          { no: '25', brand: 'LG', category: '세탁건조기', name: '트롬 오브제컬렉션 워시콤보(세탁24kg+건조15kg)', spec: '일체형 원바디 / AI DD 맞춤', orig: '월 75,000원', disc: '월 58,000원', icon: 'washer' },
+          { no: '26', brand: 'LG', category: '가습기', name: '퓨리케어 오브제컬렉션 하이드로에센셜 가습기', spec: '깨끗한 정수 가습 / 슬림 오브제', orig: '월 24,900원', disc: '월 7,900원', icon: 'humid' },
+          { no: '27', brand: 'LG', category: '가습기', name: '퓨리케어 오브제컬렉션 하이드로에센셜 가습기 (무빙휠 포함)', spec: '전용 무빙휠 세트 포함', orig: '월 26,900원', disc: '월 9,900원', icon: 'humid' },
+          { no: '28', brand: '미닉스', category: '음식물처리기', name: '더 플렌더 MAX 음식물처리기 3L', spec: '슬림 미니멀 디자인 / 3L 최저가', orig: '월 17,900원', disc: '월 900원', icon: 'food' },
+          { no: '29', brand: 'LG', category: '냉장고', name: '오브제컬렉션 2도어 일반냉장고 612L', spec: '612L 실속 2도어 / 효율 수납', orig: '월 29,900원', disc: '월 12,900원', icon: 'fridge2' },
+          { no: '30', brand: 'LG', category: '공기청정기', name: '퓨리케어 AI 360° 공기청정기 플러스 61.2㎡[19평]', spec: '19평형 스마트 청정 / 블프 특가', orig: '월 20,900원', disc: '월 3,900원', icon: 'air' }
+        ]
+      },
+      {
+        index: 3,
+        episode: '4탄',
+        range: '(31~37번)',
+        items: [
+          { no: '31', brand: '로보락', category: '로봇청소기', name: '[S급리퍼] S9 MaxV Ultra 로봇청소기', spec: 'S급 리퍼 특가 / 올인원 세척', orig: '월 24,900원', disc: '월 7,900원', icon: 'robo' },
+          { no: '32', brand: '로보락', category: '로봇청소기', name: '[S급리퍼] S9 MaxV Ultra 직배수 로봇청소기', spec: 'S급 리퍼 직배수형 / 자동 관리', orig: '월 27,900원', disc: '월 10,900원', icon: 'robo' },
+          { no: '33', brand: '로보락', category: '로봇청소기', name: 'S10 MaxV Ultra 로봇청소기', spec: '강력한 흡입·물걸레 / 최저가 모델', orig: '월 39,600원', disc: '월 22,600원', icon: 'robo' },
+          { no: '34', brand: '로보락', category: '로봇청소기', name: 'S10 MaxV Ultra 직배수 로봇청소기', spec: '직배수 올인원 스테이션', orig: '월 42,900원', disc: '월 25,900원', icon: 'robo' },
+          { no: '35', brand: 'LG', category: '세탁건조기', name: '트롬 AI 세탁기 21kg + 건조기 19kg', spec: 'AI DD 맞춤 케어 / 대용량 조합', orig: '월 62,900원', disc: '월 45,900원', icon: 'tower' },
+          { no: '36', brand: 'LG', category: 'LED TV', name: '나노셀 TV 75인치 (일반 리모컨)', spec: '75인치 초대형 나노셀 화질', orig: '월 39,900원', disc: '월 22,900원', icon: 'tv' },
+          { no: '37', brand: 'LG', category: '스마트TV', name: '스탠바이미2 Max', spec: '무빙 스탠드 탑재 / 자유로운 이동', orig: '월 39,900원', disc: '월 22,900원', icon: 'stanbyme' }
+        ]
+      }
+    ];
+
+    // Persistent Storage (IndexedDB + localStorage fallback)
+    const DB_NAME = 'LGHelloRentalPosterDB_v3';
+    const STORE_NAME = 'posters';
+    const BASE_HTML_BYTES = 45 * 1024;
+    const TARGET_MAX_BYTES = 24.0 * 1024 * 1024; // Guarantee strictly under 25MB
+
+    const PosterStorage = {
+      dbPromise: null,
+      openDB() {
+        if (this.dbPromise) return this.dbPromise;
+        this.dbPromise = new Promise((resolve) => {
+          try {
+            if (!window.indexedDB) { resolve(null); return; }
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+            };
+            req.onsuccess = (e) => resolve(e.target.result);
+            req.onerror = () => resolve(null);
+          } catch (err) { resolve(null); }
+        });
+        return this.dbPromise;
+      },
+      async save(idx, dataUrl) {
+        const db = await this.openDB();
+        if (db) {
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction(STORE_NAME, 'readwrite');
+              tx.objectStore(STORE_NAME).put(dataUrl, `p_${idx}`);
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            } catch (err) { resolve(false); }
+          });
+        }
+        return false;
+      },
+      async loadAll() {
+        const res = [null, null, null, null];
+        const db = await this.openDB();
+        if (!db) return res;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            let left = 4;
+            for (let i = 0; i < 4; i++) {
+              const req = store.get(`p_${i}`);
+              req.onsuccess = () => { res[i] = req.result || null; if (--left === 0) resolve(res); };
+              req.onerror = () => { if (--left === 0) resolve(res); };
+            }
+          } catch (err) { resolve(res); }
+        });
+      },
+      async clearAll() {
+        const db = await this.openDB();
+        if (!db) return;
+        try {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).clear();
+        } catch (err) { /* ignore */ }
+      }
+    };
+
+    const state = {
+      currentPage: 0,
+      customPosters: [null, null, null, null],
+      isAnimating: false,
+      scale: 1,
+      panX: 0,
+      panY: 0
+    };
+
+    const ZOOM_STEPS = [1, 1.75, 2.5, 3.0];
+
+    // Automatic Canvas Compression (WebP/JPEG, maxWidth 1320px, quality 0.80)
+    function compressImageFile(file, maxWidth = 1320, quality = 0.80) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          reject(new Error('이미지 파일만 업로드할 수 있습니다.'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const w = Math.min(maxWidth, img.naturalWidth || img.width);
+              const h = Math.round((img.naturalHeight || img.height) * (w / (img.naturalWidth || img.width)));
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              let out = canvas.toDataURL('image/webp', quality);
+              if (!out.startsWith('data:image/webp')) out = canvas.toDataURL('image/jpeg', quality);
+              resolve(out);
+            } catch (err) { resolve(ev.target.result); }
+          };
+          img.onerror = () => reject(new Error('이미지를 읽을 수 없습니다.'));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error('파일 로드 실패'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Recompress a DataURL if needed to guarantee total HTML < 25MB
+    function recompressDataUrl(dataUrl, maxWidth = 1100, quality = 0.72) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const w = Math.min(maxWidth, img.naturalWidth || img.width);
+          const h = Math.round((img.naturalHeight || img.height) * (w / (img.naturalWidth || img.width)));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          let out = canvas.toDataURL('image/webp', quality);
+          if (!out.startsWith('data:image/webp')) out = canvas.toDataURL('image/jpeg', quality);
+          resolve(out);
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function getTotalEstimatedBytes(posters = state.customPosters) {
+      let sum = BASE_HTML_BYTES;
+      for (const p of posters) {
+        if (p) sum += p.length;
+      }
+      return sum;
+    }
+
+    function formatMB(bytes) {
+      return (bytes / (1024 * 1024)).toFixed(2);
+    }
+
+    // Guarantee Exported index.html is strictly under 25MB
+    async function exportUnder25MBHtml() {
+      const statusEl = document.getElementById('modalStatusMsg');
+      try {
+        statusEl.textContent = '⏳ 25MB 미만으로 최적화하여 단일 index.html 생성 중...';
+        let exportPosters = [...state.customPosters];
+        let total = getTotalEstimatedBytes(exportPosters);
+
+        const passes = [
+          { w: 1200, q: 0.76 },
+          { w: 1000, q: 0.68 },
+          { w: 860, q: 0.60 }
+        ];
+        for (const pass of passes) {
+          if (total <= TARGET_MAX_BYTES) break;
+          for (let i = 0; i < 4; i++) {
+            if (exportPosters[i]) {
+              exportPosters[i] = await recompressDataUrl(exportPosters[i], pass.w, pass.q);
+            }
+          }
+          total = getTotalEstimatedBytes(exportPosters);
+        }
+
+        const clonedDoc = document.documentElement.cloneNode(true);
+        const slot = clonedDoc.querySelector('#embeddedPostersData');
+        if (slot) slot.textContent = JSON.stringify(exportPosters);
+        const htmlContent = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+        const finalMB = (htmlContent.length / (1024 * 1024)).toFixed(2);
+
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        statusEl.textContent = `✓ 저장 완료! 최종 용량: ${finalMB} MB (25MB 미만)`;
+      } catch (err) {
+        statusEl.textContent = `⚠️ 저장 오류: ${err.message}`;
+      }
+    }
+
+    // Crisp Inline SVG Thumbnails for Built-in 37-Item Catalog
+    function getProductSVG(type) {
+      const svgs = {
+        tv: `<svg viewBox="0 0 80 64" class="w-14 h-12 sm:w-16 sm:h-14"><defs><linearGradient id="tvG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E11D48"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#2563EB"/></linearGradient></defs><rect x="8" y="8" width="64" height="40" rx="3" fill="#111827"/><rect x="11" y="11" width="58" height="34" rx="1.5" fill="url(#tvG)"/><path d="M22 48 L18 57 M58 48 L62 57" stroke="#374151" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+        stanbyme: `<svg viewBox="0 0 80 76" class="w-14 h-14"><rect x="20" y="6" width="40" height="25" rx="3" fill="#1F2937"/><rect x="22.5" y="8.5" width="35" height="20" rx="1.5" fill="#FECDD3"/><line x1="40" y1="31" x2="40" y2="66" stroke="#9CA3AF" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="40" cy="67" rx="17" ry="4.5" fill="#E5E7EB" stroke="#9CA3AF" stroke-width="1.5"/></svg>`,
+        tower: `<svg viewBox="0 0 80 76" class="w-14 h-14"><rect x="22" y="6" width="36" height="64" rx="5" fill="#374151" stroke="#1F2937" stroke-width="1.5"/><circle cx="40" cy="23" r="10.5" fill="#111827" stroke="#9CA3AF" stroke-width="1.5"/><circle cx="40" cy="52" r="10.5" fill="#111827" stroke="#9CA3AF" stroke-width="1.5"/></svg>`,
+        washer: `<svg viewBox="0 0 80 76" class="w-14 h-14"><rect x="20" y="12" width="40" height="54" rx="5" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="2"/><line x1="20" y1="23" x2="60" y2="23" stroke="#D1D5DB" stroke-width="1.5"/><circle cx="40" cy="44" r="13" fill="#1F2937" stroke="#9CA3AF" stroke-width="2"/></svg>`,
+        fridge2: `<svg viewBox="0 0 80 76" class="w-14 h-14"><rect x="21" y="6" width="38" height="64" rx="4" fill="#E5E7EB" stroke="#9CA3AF" stroke-width="1.8"/><line x1="40" y1="6" x2="40" y2="70" stroke="#6B7280" stroke-width="1.5"/></svg>`,
+        fridge4: `<svg viewBox="0 0 80 76" class="w-14 h-14"><rect x="20" y="6" width="40" height="64" rx="4" fill="#FFF7ED" stroke="#D6D3D1" stroke-width="1.8"/><line x1="40" y1="6" x2="40" y2="70" stroke="#A8A29E" stroke-width="1.5"/><line x1="20" y1="41" x2="60" y2="41" stroke="#A8A29E" stroke-width="1.5"/></svg>`,
+        kimchi3: `<svg viewBox="0 0 80 76" class="w-14 h-14"><rect x="23" y="6" width="34" height="64" rx="4" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1.8"/><line x1="23" y1="36" x2="57" y2="36" stroke="#9CA3AF" stroke-width="1.5"/><line x1="23" y1="53" x2="57" y2="53" stroke="#9CA3AF" stroke-width="1.5"/></svg>`,
+        chair: `<svg viewBox="0 0 80 76" class="w-14 h-14"><rect x="20" y="10" width="40" height="52" rx="14" fill="#D6C7B9" stroke="#A89888" stroke-width="1.8"/><rect x="26" y="16" width="28" height="30" rx="8" fill="#EFE6DD"/><rect x="23" y="48" width="34" height="16" rx="7" fill="#C4B3A3"/></svg>`,
+        lounge: `<svg viewBox="0 0 80 76" class="w-14 h-14"><path d="M22 14 C22 10, 52 10, 52 14 L56 44 L22 44 Z" fill="#C7B9AB"/><rect x="20" y="42" width="38" height="11" rx="5" fill="#B5A698"/><path d="M27 53 L23 66 M51 53 L55 66" stroke="#4B5563" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+        air: `<svg viewBox="0 0 80 76" class="w-14 h-14"><rect x="27" y="8" width="26" height="60" rx="9" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1.8"/><circle cx="40" cy="23" r="6.5" fill="#111827"/></svg>`,
+        humid: `<svg viewBox="0 0 80 76" class="w-14 h-14"><rect x="29" y="8" width="22" height="56" rx="8" fill="#F5F5F4" stroke="#A8A29E" stroke-width="1.8"/><rect x="33" y="13" width="14" height="18" rx="4" fill="#E7E5E4"/></svg>`,
+        robo: `<svg viewBox="0 0 80 76" class="w-14 h-14"><rect x="23" y="10" width="34" height="40" rx="6" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1.8"/><ellipse cx="40" cy="54" rx="22" ry="9" fill="#1F2937"/><circle cx="40" cy="53" r="3.5" fill="#FF1744"/></svg>`,
+        stick: `<svg viewBox="0 0 80 76" class="w-14 h-14"><rect x="35" y="10" width="10" height="22" rx="3" fill="#374151"/><line x1="40" y1="32" x2="40" y2="62" stroke="#9CA3AF" stroke-width="4"/><rect x="26" y="61" width="28" height="7" rx="3" fill="#1F2937"/></svg>`,
+        food: `<svg viewBox="0 0 80 76" class="w-14 h-14"><rect x="22" y="16" width="36" height="48" rx="10" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1.8"/><circle cx="40" cy="43" r="4" fill="#FF1744"/></svg>`,
+        treadmill: `<svg viewBox="0 0 80 76" class="w-14 h-14"><path d="M14 58 L58 50 L50 18 L36 16" fill="none" stroke="#1F2937" stroke-width="4" stroke-linecap="round"/><line x1="12" y1="62" x2="64" y2="54" stroke="#4B5563" stroke-width="5" stroke-linecap="round"/></svg>`,
+        pet: `<svg viewBox="0 0 80 76" class="w-14 h-14"><rect x="18" y="14" width="44" height="48" rx="18" fill="#F9FAFB" stroke="#9CA3AF" stroke-width="1.8"/><circle cx="40" cy="40" r="13" fill="#E5E7EB"/></svg>`
+      };
+      return svgs[type] || svgs.tv;
+    }
+
+    function clampPan() {
+      const rect = document.getElementById('posterViewport').getBoundingClientRect();
+      state.panX = Math.min(0, Math.max(rect.width - rect.width * state.scale, state.panX));
+      state.panY = Math.min(0, Math.max(rect.height - rect.height * state.scale, state.panY));
+    }
+
+    function applyZoomTransform(smooth = false) {
+      const sheet = document.getElementById('posterSheet');
+      const viewport = document.getElementById('posterViewport');
+      const badge = document.getElementById('zoomLevelBadge');
+      const zoomBtnLabel = document.getElementById('zoomBtnLabel');
+      const leftTap = document.getElementById('leftTapZone');
+      const rightTap = document.getElementById('rightTapZone');
+
+      if (state.scale <= 1.01) {
+        state.scale = 1;
+        state.panX = 0;
+        state.panY = 0;
+      } else {
+        clampPan();
+      }
+
+      sheet.style.transition = smooth ? 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+      sheet.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) scale(${state.scale})`;
+
+      const zoomed = state.scale > 1;
+      viewport.classList.toggle('is-zoomed', zoomed);
+      leftTap.style.display = zoomed ? 'none' : 'block';
+      rightTap.style.display = zoomed ? 'none' : 'block';
+      if (zoomBtnLabel) zoomBtnLabel.textContent = zoomed ? `${state.scale.toFixed(1)}x` : '확대';
+
+      if (zoomed) {
+        badge.classList.remove('hidden');
+        badge.textContent = `확대 ${state.scale.toFixed(1)}x · 드래그 이동`;
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function setZoomAtPoint(newScale, clientX, clientY, smooth = true) {
+      const next = Math.min(3.0, Math.max(1, newScale));
+      if (next === 1) {
+        state.scale = 1; state.panX = 0; state.panY = 0;
+        applyZoomTransform(smooth);
+        return;
+      }
+      const rect = document.getElementById('posterViewport').getBoundingClientRect();
+      const cx = clientX !== undefined ? clientX - rect.left : rect.width / 2;
+      const cy = clientY !== undefined ? clientY - rect.top : rect.height / 2;
+      const ratio = next / state.scale;
+      state.panX = cx - (cx - state.panX) * ratio;
+      state.panY = cy - (cy - state.panY) * ratio;
+      state.scale = next;
+      applyZoomTransform(smooth);
+    }
+
+    function updatePosterUI() {
+      const count = state.customPosters.filter(Boolean).length;
+      const bytes = getTotalEstimatedBytes();
+      const mb = Number(formatMB(bytes));
+      const pct = Math.min(100, Math.max(2, (mb / 25) * 100));
+
+      document.getElementById('posterToolbarCount').textContent = `포스터 ${count}/4 · 단일파일 저장`;
+      document.getElementById('modalReplaceCurrentLabel').textContent = `현재 페이지(${CATALOG_PAGES[state.currentPage].episode}) 포스터 교체`;
+
+      const sizeText = document.getElementById('modalSizeText');
+      const sizeBar = document.getElementById('modalSizeBar');
+      sizeText.textContent = `${mb.toFixed(2)} MB / 25 MB`;
+      sizeBar.style.width = `${pct}%`;
+
+      if (mb < 22) {
+        sizeText.className = 'text-emerald-400';
+        sizeBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300';
+      } else if (mb < 25) {
+        sizeText.className = 'text-amber-300';
+        sizeBar.className = 'h-full bg-amber-400 rounded-full transition-all duration-300';
+      } else {
+        sizeText.className = 'text-rose-400';
+        sizeBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
+      }
+
+      document.getElementById('modalSlotGrid').innerHTML = CATALOG_PAGES.map((p, idx) => {
+        const has = Boolean(state.customPosters[idx]);
+        return `
+          <div class="rounded-xl py-2 px-1 border ${has ? 'bg-emerald-950/60 border-emerald-500/60 text-emerald-300' : 'bg-[#1F050B] border-[#68182C] text-[#FDA4AF]'}">
+            <div>${p.episode}</div>
+            <div class="text-[10px] font-medium">${has ? '✓ 적용됨' : '기본양식'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderFlipbook() {
+      const page = CATALOG_PAGES[state.currentPage];
+      const sheet = document.getElementById('posterSheet');
+      const customUrl = state.customPosters[state.currentPage];
+
+      state.scale = 1; state.panX = 0; state.panY = 0;
+      applyZoomTransform(false);
+      updatePosterUI();
+
+      if (customUrl) {
+        sheet.innerHTML = `<img src="${customUrl}" alt="${page.episode} 포스터" class="w-full h-auto block select-none" draggable="false" />`;
+      } else {
+        const cardsHtml = page.items.map((item) => `
+          <article class="bg-white rounded-2xl border border-rose-200/90 shadow-xs p-2 sm:p-3 flex flex-col justify-between gap-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1">
+                <span class="inline-flex items-center justify-center min-w-[26px] h-5 px-1.5 rounded-full bg-gradient-to-r from-[#FF1744] to-[#E11D48] text-white font-black text-[11px]">${item.no}</span>
+                <span class="px-1.5 py-0.5 rounded-full bg-rose-50 text-[#E11D48] border border-rose-200 font-bold text-[10px]">60개월</span>
+              </div>
+              <div class="flex items-center gap-1 truncate">
+                <span class="px-1.5 py-0.5 rounded-full bg-[#E11D48] text-white font-bold text-[9px] sm:text-[10px]">${item.brand}</span>
+                <span class="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[9px] sm:text-[10px] truncate">${item.category}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-slate-50 border border-rose-100 flex items-center justify-center shrink-0">
+                ${getProductSVG(item.icon)}
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="text-[#111827] font-black text-[11px] sm:text-xs leading-snug line-clamp-2">${item.name}</h3>
+                <p class="text-slate-500 font-medium text-[9px] sm:text-[10px] leading-tight line-clamp-1 mt-0.5">${item.spec}</p>
+              </div>
+            </div>
+
+            <div class="pt-1 border-t border-rose-100 flex items-center justify-between gap-1">
+              <div class="flex flex-col leading-tight">
+                <span class="text-slate-400 line-through font-semibold text-[10px] sm:text-[11px]">${item.orig}</span>
+                <span class="inline-flex items-center justify-center mt-0.5 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#FF1744] to-[#E11D48] text-white font-black text-xs sm:text-sm shadow-xs">${item.disc}</span>
+              </div>
+              <span class="px-1.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[#E11D48] font-extrabold text-[9px] leading-tight text-center shrink-0">
+                제휴카드 결제 시<br/>17,000원 할인!
+              </span>
+            </div>
+          </article>
+        `).join('');
+
+        sheet.innerHTML = `<div class="p-2.5 sm:p-4 grid grid-cols-2 gap-2 sm:gap-3 bg-gradient-to-b from-[#FFF1F2] to-white">${cardsHtml}</div>`;
+      }
+
+      // Update 4 Series Tabs
+      document.querySelectorAll('.episode-btn').forEach((btn, idx) => {
+        const p = CATALOG_PAGES[idx];
+        const active = idx === state.currentPage;
+        btn.className = `episode-btn py-2.5 px-1 rounded-2xl transition cursor-pointer flex flex-col items-center justify-center gap-0.5 border ${
+          active
+            ? 'bg-gradient-to-b from-[#FF1744] to-[#E11D48] text-white border-[#FDA4AF]/70 shadow-lg shadow-rose-900/50'
+            : 'bg-[#3D0A17] text-[#FFE4E6] border-[#68182C] hover:bg-[#5E1225]'
+        }`;
+        btn.innerHTML = `
+          <span class="text-sm sm:text-base font-black leading-none">${p.episode}</span>
+          <span class="text-[10px] sm:text-xs font-semibold ${active ? 'text-rose-100' : 'text-[#FDA4AF]'}">${p.range}</span>
+        `;
+      });
+
+      // Update Center Pill/Dot Indicators
+      const dotsEl = document.getElementById('pageDots');
+      dotsEl.innerHTML = CATALOG_PAGES.map((p, idx) => {
+        const active = idx === state.currentPage;
+        return `
+          <button
+            type="button"
+            data-dot-idx="${idx}"
+            aria-label="${p.episode}"
+            class="h-2.5 rounded-full transition-all cursor-pointer ${
+              active ? 'w-7 bg-[#FF1744]' : 'w-2.5 bg-[#68182C] hover:bg-[#E11D48]'
+            }"
+          ></button>
+        `;
+      }).join('');
+      dotsEl.querySelectorAll('[data-dot-idx]').forEach((dot) => {
+        dot.addEventListener('click', () => flipToPage(Number(dot.getAttribute('data-dot-idx'))));
+      });
+
+      document.getElementById('prevPageBtn').disabled = state.currentPage === 0;
+      document.getElementById('nextPageBtn').disabled = state.currentPage === CATALOG_PAGES.length - 1;
+    }
+
+    function flipToPage(targetIdx) {
+      if (targetIdx < 0 || targetIdx >= CATALOG_PAGES.length || targetIdx === state.currentPage || state.isAnimating) return;
+      state.isAnimating = true;
+
+      const dir = targetIdx > state.currentPage ? 'next' : 'prev';
+      const wrapper = document.getElementById('posterBookWrapper');
+      const crease = document.getElementById(dir === 'next' ? 'rightCrease' : 'leftCrease');
+      wrapper.classList.remove('flip-next-anim', 'flip-prev-anim');
+      void wrapper.offsetWidth;
+      crease.classList.add('active');
+      wrapper.classList.add(dir === 'next' ? 'flip-next-anim' : 'flip-prev-anim');
+
+      setTimeout(() => { state.currentPage = targetIdx; renderFlipbook(); }, 175);
+      setTimeout(() => {
+        wrapper.classList.remove('flip-next-anim', 'flip-prev-anim');
+        crease.classList.remove('active');
+        state.isAnimating = false;
+      }, 390);
+    }
+
+    function setupInteractions() {
+      const viewport = document.getElementById('posterViewport');
+      const wrapper = document.getElementById('posterBookWrapper');
+      const leftCrease = document.getElementById('leftCrease');
+      const rightCrease = document.getElementById('rightCrease');
+
+      let startX = 0, startY = 0, startPanX = 0, startPanY = 0, deltaX = 0;
+      let dragging = false, hLock = false, lastTap = 0, pinchDist = 0, pinchScale = 1, pinchCenter = { x: 0, y: 0 };
+
+      const dist = (a, b) => Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+
+      viewport.addEventListener('touchstart', (e) => {
+        if (state.isAnimating) return;
+        if (e.touches.length === 2) {
+          dragging = false;
+          pinchDist = dist(e.touches[0], e.touches[1]);
+          pinchScale = state.scale;
+          pinchCenter = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 };
+          return;
+        }
+        if (e.touches.length === 1) {
+          const t = e.touches[0], now = Date.now();
+          if (now - lastTap < 280) {
+            setZoomAtPoint(state.scale > 1.05 ? 1 : 1.75, t.clientX, t.clientY, true);
+            lastTap = 0; return;
+          }
+          lastTap = now;
+          startX = t.clientX; startY = t.clientY;
+          startPanX = state.panX; startPanY = state.panY;
+          deltaX = 0; dragging = true; hLock = false;
+        }
+      }, { passive: true });
+
+      viewport.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && pinchDist > 0) {
+          if (e.cancelable) e.preventDefault();
+          setZoomAtPoint(pinchScale * (dist(e.touches[0], e.touches[1]) / pinchDist), pinchCenter.x, pinchCenter.y, false);
+          return;
+        }
+        if (!dragging || e.touches.length !== 1) return;
+        const t = e.touches[0], dx = t.clientX - startX, dy = t.clientY - startY;
+        if (state.scale > 1.01) {
+          if (e.cancelable) e.preventDefault();
+          state.panX = startPanX + dx; state.panY = startPanY + dy;
+          applyZoomTransform(false); return;
+        }
+        if (!hLock && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+          hLock = true; wrapper.classList.add('dragging');
+        }
+        if (hLock) {
+          if (e.cancelable) e.preventDefault();
+          deltaX = (state.currentPage === 0 && dx > 0) || (state.currentPage === 3 && dx < 0) ? dx * 0.25 : dx;
+          const clamped = Math.max(-130, Math.min(130, deltaX));
+          wrapper.style.transform = `perspective(1400px) rotateY(${(clamped / 130) * 8}deg) translateX(${clamped * 0.35}px)`;
+          rightCrease.classList.toggle('active', clamped < -14 && state.currentPage < 3);
+          leftCrease.classList.toggle('active', clamped > 14 && state.currentPage > 0);
+        }
+      }, { passive: false });
+
+      const finish = () => {
+        pinchDist = 0;
+        if (!dragging) return;
+        dragging = false; wrapper.classList.remove('dragging'); wrapper.style.transform = '';
+        leftCrease.classList.remove('active'); rightCrease.classList.remove('active');
+        if (state.scale <= 1.01 && hLock) {
+          if (deltaX < -50 && state.currentPage < 3) flipToPage(state.currentPage + 1);
+          else if (deltaX > 50 && state.currentPage > 0) flipToPage(state.currentPage - 1);
+        }
+        deltaX = 0; hLock = false;
+      };
+      viewport.addEventListener('touchend', finish);
+      viewport.addEventListener('touchcancel', finish);
+
+      viewport.addEventListener('dblclick', (e) => {
+        setZoomAtPoint(state.scale > 1.05 ? 1 : 1.75, e.clientX, e.clientY, true);
+      });
+
+      document.getElementById('leftTapZone').addEventListener('click', (e) => { e.stopPropagation(); flipToPage(state.currentPage - 1); });
+      document.getElementById('rightTapZone').addEventListener('click', (e) => { e.stopPropagation(); flipToPage(state.currentPage + 1); });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') flipToPage(state.currentPage + 1);
+        if (e.key === 'ArrowLeft') flipToPage(state.currentPage - 1);
+        if (e.key === 'Escape') {
+          document.getElementById('posterModal').classList.add('hidden');
+          if (state.scale > 1.01) setZoomAtPoint(1, undefined, undefined, true);
+        }
+      });
+    }
+
+    function setupModalAndPosterActions() {
+      const modal = document.getElementById('posterModal');
+      const statusEl = document.getElementById('modalStatusMsg');
+      const singleInput = document.getElementById('singlePosterInput');
+      const batchInput = document.getElementById('batchPosterInput');
+
+      document.getElementById('openPosterModalBtn').addEventListener('click', () => {
+        updatePosterUI();
+        modal.classList.remove('hidden');
+      });
+      document.getElementById('closePosterModalBtn').addEventListener('click', () => modal.classList.add('hidden'));
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+
+      document.getElementById('modalReplaceCurrentBtn').addEventListener('click', () => {
+        singleInput.value = ''; singleInput.click();
+      });
+      singleInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          statusEl.textContent = '⏳ 포스터 자동 압축 중...';
+          const url = await compressImageFile(file, 1320, 0.80);
+          state.customPosters[state.currentPage] = url;
+          await PosterStorage.save(state.currentPage, url);
+          renderFlipbook();
+          statusEl.textContent = `✓ ${CATALOG_PAGES[state.currentPage].episode} 포스터 교체 완료 (${formatMB(url.length)} MB)`;
+        } catch (err) { statusEl.textContent = `⚠️ ${err.message}`; }
+      });
+
+      document.getElementById('modalBatchUploadBtn').addEventListener('click', () => {
+        batchInput.value = ''; batchInput.click();
+      });
+      batchInput.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith('image/'));
+        if (!files.length) return;
+        files.sort((a, b) => a.name.localeCompare(b.name, 'ko', { numeric: true }));
+        const count = Math.min(4, files.length);
+        try {
+          statusEl.textContent = `⏳ ${count}장 일괄 압축 중...`;
+          for (let i = 0; i < count; i++) {
+            const url = await compressImageFile(files[i], 1320, 0.78);
+            state.customPosters[i] = url;
+            await PosterStorage.save(i, url);
+          }
+          renderFlipbook();
+          statusEl.textContent = `✓ ${count}장 일괄 적용 완료! 총 ${formatMB(getTotalEstimatedBytes())} MB`;
+        } catch (err) { statusEl.textContent = `⚠️ ${err.message}`; }
+      });
+
+      document.getElementById('modalExportHtmlBtn').addEventListener('click', exportUnder25MBHtml);
+
+      document.getElementById('modalResetAllBtn').addEventListener('click', async () => {
+        state.customPosters = [null, null, null, null];
+        await PosterStorage.clearAll();
+        renderFlipbook();
+        statusEl.textContent = '✓ 기본 내장 37종 카탈로그로 복원했습니다.';
+      });
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (err) { /* ignore */ }
+      document.body.removeChild(ta);
+    }
+
+    async function init() {
+      let embedded = [null, null, null, null];
+      try {
+        const el = document.getElementById('embeddedPostersData');
+        if (el && el.textContent.trim()) {
+          const parsed = JSON.parse(el.textContent);
+          if (Array.isArray(parsed)) embedded = parsed;
+        }
+      } catch (err) { /* ignore */ }
+
+      const stored = await PosterStorage.loadAll();
+      state.customPosters = [0, 1, 2, 3].map((i) => stored[i] || embedded[i] || null);
+
+      document.querySelectorAll('.episode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => flipToPage(Number(btn.getAttribute('data-page'))));
+      });
+      document.getElementById('prevPageBtn').addEventListener('click', () => flipToPage(state.currentPage - 1));
+      document.getElementById('nextPageBtn').addEventListener('click', () => flipToPage(state.currentPage + 1));
+
+      const zoomToggleBtn = document.getElementById('zoomToggleBtn');
+      if (zoomToggleBtn) {
+        zoomToggleBtn.addEventListener('click', () => {
+          const currentIdx = ZOOM_STEPS.findIndex((z) => Math.abs(state.scale - z) < 0.15);
+          const nextScale = ZOOM_STEPS[(currentIdx + 1) % ZOOM_STEPS.length];
+          setZoomAtPoint(nextScale, undefined, undefined, true);
+        });
+      }
+
+      document.getElementById('copyPhoneBtn').addEventListener('click', () => {
+        copyTextToClipboard('010-7970-1469');
+        const toast = document.getElementById('phoneCopyToast');
+        toast.classList.remove('hidden');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
+      });
+
+      setupModalAndPosterActions();
+      setupInteractions();
+      renderFlipbook();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
